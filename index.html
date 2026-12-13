@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Office Use</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --error: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 540px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    header h1 {
+      font-size: 1.25rem;
+      color: var(--accent);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .status-badge {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    /* Serial Number Menu */
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 16px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      color: var(--text);
+      width: 100%;
+    }
+    .menu-item:hover, .menu-item:focus {
+      background: var(--card-hover);
+      border-color: var(--accent);
+      outline: none;
+    }
+    .menu-item:active {
+      transform: scale(0.99);
+    }
+    .serial-no {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 800;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .menu-info h2 { font-size: 1.05rem; margin-bottom: 2px; }
+    .menu-info p { font-size: 0.82rem; color: var(--muted); }
+
+    /* Live Sync Status Banner on Home */
+    .sync-banner {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      text-align: center;
+      color: var(--muted);
+    }
+    .sync-banner.success { border-color: var(--success); color: var(--success); }
+    .sync-banner.error { border-color: var(--error); color: var(--error); }
+    .sync-banner.loading { border-color: var(--accent); color: var(--accent); }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .back-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .back-btn:hover { color: var(--text); border-color: var(--text); }
+
+    /* Search & Autocomplete */
+    .search-box {
+      position: relative;
+      margin-bottom: 16px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .suggestions {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-height: 280px;
+      overflow-y: auto;
+      z-index: 50;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      display: none;
+    }
+    .suggestions.show { display: block; }
+    .suggestion-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .suggestion-item:last-child { border-bottom: none; }
+    .suggestion-item:hover, .suggestion-item.active {
+      background: var(--card-hover);
+    }
+    .sug-name { font-weight: 600; font-size: 0.95rem; }
+    .sug-dept { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .sug-num {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    /* Selected Contact Detail Card */
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 20px;
+      display: none;
+    }
+    .result-card.show { display: block; }
+    .detail-row {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .detail-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .detail-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .detail-value.call-num {
+      font-size: 1.8rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dial-btn {
+      background: var(--success);
+      color: #0f172a;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1>Office Use</h1>
+      <span class="status-badge" id="netStatus">Offline Ready</span>
+    </header>
+
+    <!-- HOME MENU (SERIAL NUMBERS) -->
+    <div id="homeView" class="view active">
+      <div class="menu-list" id="menuList">
+        <button class="menu-item" onclick="openView('callView')" data-key="1">
+          <div class="serial-no">1</div>
+          <div class="menu-info">
+            <h2>Call</h2>
+            <p>Name ya number type karein, suggestion se details dekhein</p>
+          </div>
+        </button>
+
+        <button class="menu-item" onclick="syncNow()" data-key="2">
+          <div class="serial-no">2</div>
+          <div class="menu-info">
+            <h2>Update from Google Sheet</h2>
+            <p>Click karte hi Google Sheet se latest data sync ho jayega</p>
+          </div>
+        </button>
+
+        <!-- Future features: Yahan Serial No. 3, 4 add kar sakte hain -->
+      </div>
+
+      <div class="sync-banner" id="syncBanner">
+        Offline Records: 0
+      </div>
+    </div>
+
+    <!-- 1. CALL VIEW -->
+    <div id="callView" class="view">
+      <button class="back-btn" onclick="openView('homeView')">← Back to Menu (Esc)</button>
+
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Type Name or Number (e.g. Amit, 1401)..."
+          autocomplete="off"
+        />
+        <div id="suggestions" class="suggestions"></div>
+      </div>
+
+      <div id="resultCard" class="result-card">
+        <div class="detail-row">
+          <div class="detail-label">Name</div>
+          <div class="detail-value" id="resName">-</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Calling Number</div>
+          <div class="detail-value call-num">
+            <span id="resNumber">-</span>
+            <a id="dialLink" href="#" class="dial-btn">📞 Call</a>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Field / Department</div>
+          <div class="detail-value" id="resDept">-</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SHEET_ID = "15F4zLJmOezgUROSLN9y0es9_s-29CWuDqloClWuTMmE";
+    const SHEET_NAME = "Sheet2";
+
+    const DEFAULT_DIRECTORY = [
+      { name: "AMIT SHAH", number: "1401", dept: "Business OFFICE" },
+      { name: "ANUJ", number: "1218", dept: "Business OFFICE" },
+      { name: "CONF-ROOM", number: "1216", dept: "Business OFFICE" },
+      { name: "PANTRY", number: "1448", dept: "Business OFFICE" },
+      { name: "SIMMI GROVER", number: "1519", dept: "MARKETING DOMESTIC" },
+      { name: "BHARAT BHUSHAN", number: "1815", dept: "MARKETING DOMESTIC" },
+      { name: "SOURABH SHARMA", number: "1511", dept: "MARKETING DOMESTIC" },
+      { name: "VISHNU", number: "1444", dept: "HR" }
+    ];
+
+    const STORAGE_KEY = "office_use_directory_v1";
+    const SYNC_TIME_KEY = "office_use_last_sync_v1";
+
+    let directory = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_DIRECTORY;
+    let activeIndex = -1;
+    let currentMatches = [];
+
+    const searchInput = document.getElementById("searchInput");
+    const suggestionsBox = document.getElementById("suggestions");
+    const syncBanner = document.getElementById("syncBanner");
+
+    function updateBanner(msg, type = "") {
+      syncBanner.className = "sync-banner " + type;
+      syncBanner.textContent = msg;
+    }
+
+    function showDefaultBanner() {
+      const lastSync = localStorage.getItem(SYNC_TIME_KEY);
+      const syncText = lastSync ? ` • Last synced: ${lastSync}` : "";
+      updateBanner(`Offline Records: ${directory.length}${syncText}`);
+    }
+
+    function openView(viewId) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+      if (viewId === "callView") {
+        searchInput.value = "";
+        suggestionsBox.classList.remove("show");
+        document.getElementById("resultCard").classList.remove("show");
+        setTimeout(() => searchInput.focus(), 50);
+      }
+    }
+
+    // One-Click CORS-Free JSONP Sync from Google Sheet
+    function syncNow() {
+      if (!navigator.onLine) {
+        updateBanner("⚠️ Internet off hai! Purana offline data use ho raha hai.", "error");
+        return;
+      }
+
+      updateBanner("⏳ Google Sheet se sync ho raha hai...", "loading");
+
+      const oldScript = document.getElementById("gsheet-jsonp");
+      if (oldScript) oldScript.remove();
+
+      window.google = window.google || {};
+      window.google.visualization = window.google.visualization || {};
+      window.google.visualization.Query = {
+        setResponse: function (response) {
+          try {
+            if (!response || response.status !== "ok") {
+              updateBanner("❌ Sheet access denied! Sheet ko 'Anyone with the link' (Viewer) check karein.", "error");
+              return;
+            }
+
+            const rows = response.table.rows;
+            const parsed = [];
+            let currentDept = "";
+
+            rows.forEach(r => {
+              const c0 = r.c[0] && r.c[0].v != null ? String(r.c[0].v).trim() : "";
+              const c1 = r.c[1] && r.c[1].v != null ? String(r.c[1].v).trim() : "";
+              const c2 = r.c[2] && r.c[2].v != null ? String(r.c[2].v).trim() : "";
+
+              if (c0.toLowerCase() === "name" && c1.toLowerCase() === "call") return;
+
+              if (c0 && c1) {
+                parsed.push({
+                  name: c0,
+                  number: c1,
+                  dept: c2 || currentDept || "GENERAL"
+                });
+              } else if (c0 && !c1) {
+                currentDept = c0;
+              }
+            });
+
+            if (parsed.length > 0) {
+              directory = parsed;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(directory));
+              const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+              localStorage.setItem(SYNC_TIME_KEY, now);
+              updateBanner(`✅ Sync Complete! ${parsed.length} contacts offline save ho gaye.`, "success");
+            } else {
+              updateBanner("⚠️ Sheet2 mein valid data nahi mila.", "error");
+            }
+          } catch (e) {
+            updateBanner("❌ Data read karne mein error aaya.", "error");
+          }
+        }
+      };
+
+      const script = document.createElement("script");
+      script.id = "gsheet-jsonp";
+      script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(SHEET_NAME)}&t=${Date.now()}`;
+      script.onerror = function () {
+        updateBanner("❌ Network error ya Sheet private hai.", "error");
+      };
+      document.body.appendChild(script);
+    }
+
+    // Search & Autocomplete Logic
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      activeIndex = -1;
+      if (!q) {
+        suggestionsBox.classList.remove("show");
+        return;
+      }
+
+      currentMatches = directory.filter(item =>
+        item.name.toLowerCase().includes(q) ||
+        item.number.toLowerCase().includes(q) ||
+        item.dept.toLowerCase().includes(q)
+      );
+
+      renderSuggestions(currentMatches);
+    });
+
+    function renderSuggestions(list) {
+      if (list.length === 0) {
+        suggestionsBox.innerHTML = `<div class="suggestion-item"><span class="sug-dept">No matching record found</span></div>`;
+        suggestionsBox.classList.add("show");
+        return;
+      }
+
+      suggestionsBox.innerHTML = list.map((item, idx) => `
+        <div class="suggestion-item ${idx === activeIndex ? 'active' : ''}" onclick="selectContact(${idx})">
+          <div>
+            <div class="sug-name">${item.name}</div>
+            <div class="sug-dept">${item.dept}</div>
+          </div>
+          <div class="sug-num">${item.number}</div>
+        </div>
+      `).join("");
+      suggestionsBox.classList.add("show");
+    }
+
+    function selectContact(idx) {
+      const item = currentMatches[idx];
+      if (!item) return;
+
+      searchInput.value = item.name;
+      suggestionsBox.classList.remove("show");
+
+      document.getElementById("resName").textContent = item.name;
+      document.getElementById("resNumber").textContent = item.number;
+      document.getElementById("resDept").textContent = item.dept || "N/A";
+      document.getElementById("dialLink").href = `tel:${item.number}`;
+      document.getElementById("resultCard").classList.add("show");
+    }
+
+    // Keyboard Shortcuts
+    searchInput.addEventListener("keydown", (e) => {
+      if (!suggestionsBox.classList.contains("show")) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        activeIndex = (activeIndex + 1) % currentMatches.length;
+        renderSuggestions(currentMatches);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        activeIndex = (activeIndex - 1 + currentMatches.length) % currentMatches.length;
+        renderSuggestions(currentMatches);
+      } else if (e.key === "Enter" && currentMatches.length > 0) {
+        e.preventDefault();
+        selectContact(activeIndex >= 0 ? activeIndex : 0);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") openView("homeView");
+      if (document.getElementById("homeView").classList.contains("active")) {
+        const btn = document.querySelector(`.menu-item[data-key="${e.key}"]`);
+        if (btn) btn.click();
+      }
+    });
+
+    // Offline Service Worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    function updateOnlineStatus() {
+      const badge = document.getElementById("netStatus");
+      badge.textContent = navigator.onLine ? "Online • Offline Ready" : "Offline Mode";
+    }
+
+    window.addEventListener("online", updateOnlineStatus);
+    window.addEventListener("offline", updateOnlineStatus);
+
+    showDefaultBanner();
+    updateOnlineStatus();
+  </script>
+</body>
+</html>
